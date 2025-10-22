@@ -1,0 +1,23 @@
+VERSION: v1.0.0
+
+GENERAL:
+  lock_expire_secs: 120
+  saving_responder_metadata: True
+  default_memory:
+    type: "window"
+    window_size: 20
+
+COMPONENTS:
+  - type: intent_classifier
+    name: RegrexQNAClassifier
+    package: app.components.intent_classifier.regrex_intent_classification
+
+CHANNELS:
+  - type: channel
+    name: RocketChatChannel
+    package: app.routes.fwork.route
+
+DOMAINS:
+  - name: default
+    intents:
+      - QNA

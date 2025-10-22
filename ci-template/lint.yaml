@@ -1,0 +1,16 @@
+lint:
+  stage: lint
+  image: hao1915/ubuntu-3.10.6
+  before_script:
+    - python --version  # Just to verify the correct Python version is used
+    - pip install http://minio.dev.ftech.ai/lib-packages/vaxiom_client-0.1.0rc8-py3-none-any.whl
+    - vaxiom login --email $VAXIOM_EMAIL --password $VAXIOM_PASSWORD
+    - poetry self update
+    - pip install --upgrade pkginfo
+
+  script:
+    - make clone_mindmesh
+    - make install
+    - make lint
+  allow_failure: false
+  tags: [ build ]

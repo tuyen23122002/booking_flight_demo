@@ -1,0 +1,108 @@
+# ==========================
+# COMMON BUILD LOGIC
+# ==========================
+.build_template: &build
+  image: docker:20.10.16
+  script:
+    - export PYTHONPATH=./
+    - export APP_VERSION=$ENV_NAME-$(date +'%Y-%m-%d_%H-%M-%S')-`[ -n "$CI_COMMIT_TAG" ] && echo $CI_COMMIT_TAG || echo $CI_COMMIT_SHORT_SHA` && echo $APP_VERSION
+    - docker login -u "$REGISTRY_PUSH_USER" -p "$REGISTRY_PUSH_PASSWORD" "$CI_REGISTRY"
+    - |
+      docker build \
+      --build-arg VAXIOM_EMAIL=$VAXIOM_EMAIL \
+      --build-arg VAXIOM_PASSWORD=$VAXIOM_PASSWORD \
+      --cache-from "$CI_REGISTRY_IMAGE:latest" \
+      -t "$CI_REGISTRY_IMAGE:$APP_VERSION" \
+      -t "$CI_REGISTRY_IMAGE:latest" \
+      -f "$DOCKERFILE_DIR" .
+    - docker push "$CI_REGISTRY_IMAGE:$APP_VERSION"
+    - docker push "$CI_REGISTRY_IMAGE:latest"
+  services:
+    - name: docker:20.10.16-dind
+      alias: docker
+  allow_failure: false
+  tags: [ build ]
+
+# ==========================
+#        APP BUILD
+# ==========================
+# DEV
+build be dev:
+  stage: build
+  before_script:
+    - cp deploy/dev/template.env template.env
+    - cp deploy/dev/config.yaml config/config.yaml
+    - cp deploy/dev/storages.yaml config/storages.yaml
+  variables:
+    ENV_NAME: dev
+    CI_REGISTRY_IMAGE: registry.ftech.ai/nlp-va/va-cellphones
+    DOCKERFILE_DIR: docker/backend/Dockerfile
+  only:
+    refs:
+      - develop
+    # changes:
+    #   - app/**/*
+    #   - multi_agents/**/*
+    #   - data/**/*
+    #   - deploy/**/*
+    #   - docker/backend/**/*
+    #   - pyproject.toml
+  <<: *build
+
+# PROD
+build be prod:
+  stage: build
+  before_script:
+    - cp deploy/prod/template.env template.env
+    - cp deploy/prod/config.yaml config/config.yaml
+    - cp deploy/prod/storages.yaml config/storages.yaml
+  variables:
+    ENV_NAME: prod
+    DOCKERFILE_DIR: docker/backend/Dockerfile
+    CI_REGISTRY_IMAGE: registry.ftech.ai/nlp-va/va-cellphones
+  only:
+    refs:
+      - master
+      - main
+    changes:
+      - app/**/*
+      - multi_agents/**/*
+      - data/**/*
+      - deploy/**/*
+      - docker/backend/**/*
+      - pyproject.toml
+  <<: *build
+
+# ==========================
+#        BUILD UI
+# ==========================
+# DEV
+build ui dev:
+  stage: build
+  variables:
+    ENV_NAME: dev
+    DOCKERFILE_DIR: docker/ui/Dockerfile
+    CI_REGISTRY_IMAGE: registry.ftech.ai/nlp-va/va-cellphones-ui
+  only:
+    refs:
+      - develop
+    # changes:
+    #   - ui/**/*
+    #   - docker/ui/**/*
+  <<: *build
+
+# PROD
+build ui prod:
+  stage: build
+  variables:
+    ENV_NAME: prod
+    DOCKERFILE_DIR: docker/ui/Dockerfile
+    CI_REGISTRY_IMAGE: registry.ftech.ai/nlp-va/va-cellphones-ui
+  only:
+    refs:
+      - master
+      - main
+    changes:
+      - ui/**/*
+      - docker/ui/**/*
+  <<: *build

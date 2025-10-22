@@ -1,0 +1,113 @@
+[tool.poetry]
+name = "va_booking"
+version = "0.1.0"
+description = ""
+authors = []
+license = "MIT"
+readme = "README.md"
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "3.10.6"
+fastapi = "^0.115.3"
+pydantic = "2.10.1"
+pydantic-settings = "2.6.1"
+pydash = "^8.0.0"
+python-dotenv = "^1.0.0"
+PyYAML = "^6.0.1"
+requests = "^2.31.0"
+rocketchat-API = "^1.29.0"
+pymongo = "^4.8.0"
+comet = {url = "https://minio.dev.ftech.ai/lib-packages/comet-8.3.0rc22-py3-none-any.whl"}
+mindmesh = {path = "./package/mindmesh-0.5.0rc4-py3-none-any.whl"}
+httpx = "^0.27.2"
+fuzzywuzzy = "^0.18.0"
+async-lru = "^2.0.5"
+rapidfuzz = "^3.12.2"
+bs4 = "^0.0.2"
+
+[tool.poetry.group.dev.dependencies]
+ruff = "^0.2.2"
+mypy = "^1.10.0"
+pylint = "3.2.7"
+ipykernel = "^6.29.4"
+types-pyyaml = "^6.0.12.20240311"
+no-implicit-optional = "^1.4"
+types-beautifulsoup4 = "^4.12.0.20240504"
+pytest-asyncio = "0.24.0"
+types-requests = "^2.31"
+types-pytz = "^2024.1.0.20240417"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 150
+output-format = "concise"
+show-fixes = true
+unsafe-fixes = false
+preview = true
+exclude = ["tutorials/", "tests/"]
+
+[tool.ruff.lint]
+select = [
+    "E", # pycodestyle
+    "F", # pyflakes
+    "B", # flake8-bugbear
+    "UP", # pyupgrade,
+    "I", # isort,
+    "Q", # quote
+    "W", # warning
+]
+
+unfixable = ["B"]
+
+[tool.ruff.format]
+docstring-code-format = true
+quote-style = "double"
+
+[tool.pylint]
+disable = [
+    "too-many-instance-attributes",
+    "too-few-public-methods",
+    "too-many-return-statements",
+    "too-many-locals",
+    "too-many-arguments",
+    "missing-module-docstring",
+    "missing-class-docstring",
+    "missing-function-docstring",
+    "import-outside-toplevel",
+    "cyclic-import",
+    "redefined-builtin",
+    "broad-exception-caught",
+    "broad-exception-raised",
+    "super-init-not-called",
+    "duplicate-code",
+    "fixme",
+    "logging-fstring-interpolation"
+]
+reports = false
+max-branches=20
+output-format = "colorized"
+max-line-length = 150
+class-const-naming-style = "PascalCase"
+generated-members=["googleapiclient.*"]
+
+
+[tool.pylint.DESIGN]
+max-statements = 70
+
+[tool.mypy]
+no_implicit_optional = false
+disallow_untyped_decorators = false
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_return_any = true
+warn_no_return = false
+warn_unreachable = true
+strict = true
+disallow_subclassing_any = false
+strict_optional = true
+plugins = ["pydantic.mypy"]

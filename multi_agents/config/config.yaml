@@ -1,0 +1,43 @@
+general:
+  log_level: ${oc.env:LOG_LEVEL,INFO}
+  debug_mode: ${oc.env:DEBUG_MODE,false}
+  enabled_profiling: false
+
+
+database:
+  mongodb:
+    host: ${oc.env:COMET_TRACKER_MONGO_HOST}
+    port: ${oc.env:COMET_TRACKER_MONGO_PORT,27017}
+    auth_source: ${oc.env:COMET_TRACKER_MONGO_DB}
+    username: ${oc.env:COMET_TRACKER_MONGO_USER}
+    password: ${oc.env:COMET_TRACKER_MONGO_PASSWORD}
+  redis:
+    redis_url: ${oc.env:REDIS_URL,""}
+    # Can be : standalone, cluster, sentinel
+    conn_type: ${oc.env:REDIS_CONN_TYPE,standalone}
+
+llm_settings:
+  base_url: ${oc.env:LITELLM_BASE_URL}
+  api_key: ${oc.env:LITELLM_API_KEY}
+  model_name: ${oc.env:LITELLM_MODEL_NAME}
+
+retriever_settings:
+  api_host: ${oc.env:RETRIEVER_SERVICE_API_BASE, http://160.30.129.169:8002}
+  client_secret: ${oc.env:RETRIEVER_SERVICE_API_KEY}
+  index_name: ${oc.env:RETRIEVER_SERVICE_INDEX_NAME, va-booking-documents}
+  embed_model: ${oc.env:RETRIEVER_SERVICE_EMBED_MODEL, rs-va-m12_conlearn_asymmetry}
+  top_k: ${oc.env:RETRIEVER_SERVICE_TOP_K, 3}
+
+amadeus_settings:
+  api_host: ${oc.env:FLIGHT_SEARCH_URL}
+  api_key: ${oc.env:FLIGHT_SEARCH_API_KEY}
+  api_secret: ${oc.env:FLIGHT_SEARCH_API_SECRET}
+
+booking_settings:
+  host: ${oc.env:COMET_TRACKER_MONGO_HOST}
+  port: ${oc.env:COMET_TRACKER_MONGO_PORT,27017}
+  db_name: ${oc.env:COMET_TRACKER_MONGO_DB}
+  collection: ${oc.env:MONGO_BOOKING_COLL}
+  username: ${oc.env:COMET_TRACKER_MONGO_USER}
+  password: ${oc.env:COMET_TRACKER_MONGO_PASSWORD}
+
